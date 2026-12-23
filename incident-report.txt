@@ -1,0 +1,40 @@
+INCIDENT REPORT - SSH brute force and account compromise
+Prepared: Wed Dec 23 21:57:26 CET 2026
+
+1. SCALE - failed login attempts:
+115
+
+2. SOURCE - top attacking addresses:
+    102 203.0.113.47
+      9 192.0.2.146
+      4 10.0.0.9
+
+3. BREACH - successful login from the attacking address:
+Jun 26 12:45:09 t240-web sshd[6980]: Accepted password for admin from 203.0.113.47 port 41931 ssh2
+
+4. IMPACT - attacker activity after access:
+Jun 26 12:46:02 t240-web sshd[1471]: sudo:    admin : TTY=pts/1 ; PWD=/home/admin ; USER=root ; COMMAND=/usr/bin/cat /etc/shadow
+
+5. REMEDIATION - applied to this server:
+- Password and root login disabled for SSH (tested: password login refused)
+- Firewall enabled: deny all inbound, allow 22/tcp only
+- All packages patched to current versions
+
+6. CONCLUSION AND RECOMMENDATIONS
+Based on the log, this server was compromised through a brute-force attack on SSH.
+The address 203.0.113.47 made 102 failed login attempts and got in as "admin" at
+12:45, because that account still accepted passwords. About a minute later the
+attacker used sudo to read /etc/shadow. That means they now have the password
+hashes for every user on this machine, so I am treating all of these passwords as
+stolen.
+
+My recommendations:
+- Every user on this server changes their password, including anywhere else they
+  have used the same one.
+- The admin account is locked until it has been reviewed.
+- Other servers are checked for the same problem (password login over SSH).
+- The 4 failed logins from 10.0.0.9 are looked into. It is an internal address, so
+  I want to rule out a second machine being involved.
+
+I have already disabled password and root login for SSH, turned on the firewall
+and patched the system, so this attack would not work against this server again.
